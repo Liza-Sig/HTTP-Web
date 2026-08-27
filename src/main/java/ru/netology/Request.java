@@ -1,5 +1,11 @@
 package ru.netology;
 
+import jdk.swing.interop.DragSourceContextWrapper;
+import org.apache.http.NameValuePair;
+import org.apache.http.client.utils.URLEncodedUtils;
+
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 public class Request {
@@ -7,12 +13,14 @@ public class Request {
     private final String path;
     private final List<String> headers;
     private final String body;
+    private final List<NameValuePair> queryParams;
 
     public Request(String method, String path, List<String> headers, String body) {
         this.method = method;
         this.path = path;
         this.headers = headers;
         this.body = body;
+        this.queryParams = URLEncodedUtils.parse(URI.create(path), StandardCharsets.UTF_8);
     }
 
     public String getMethod() {
@@ -20,7 +28,11 @@ public class Request {
     }
 
     public String getPath() {
-        return path;
+        int questionIndex = path.indexOf('?');
+        if (questionIndex == -1){
+            return path;
+        }
+       return path.substring(0, questionIndex);
     }
 
     public List<String> getHeaders() {
@@ -29,5 +41,15 @@ public class Request {
 
     public String getBody() {
         return body;
+    }
+    public List<NameValuePair> getQueryParams(){
+        return queryParams;
+    }
+    public String getQueryParam(String name){
+        return queryParams.stream()
+                .filter(param -> param.getName().equals(name))
+                .map(NameValuePair::getValue)
+                .findFirst()
+                .orElse(null);
     }
 }
