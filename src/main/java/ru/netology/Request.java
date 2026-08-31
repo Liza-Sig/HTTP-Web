@@ -1,6 +1,5 @@
 package ru.netology;
 
-import jdk.swing.interop.DragSourceContextWrapper;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.utils.URLEncodedUtils;
 
@@ -14,6 +13,7 @@ public class Request {
     private final List<String> headers;
     private final String body;
     private final List<NameValuePair> queryParams;
+    private final List<NameValuePair> postParams;
 
     public Request(String method, String path, List<String> headers, String body) {
         this.method = method;
@@ -21,6 +21,7 @@ public class Request {
         this.headers = headers;
         this.body = body;
         this.queryParams = URLEncodedUtils.parse(URI.create(path), StandardCharsets.UTF_8);
+        this.postParams = URLEncodedUtils.parse(body, StandardCharsets.UTF_8);
     }
 
     public String getMethod() {
@@ -51,5 +52,15 @@ public class Request {
                 .map(NameValuePair::getValue)
                 .findFirst()
                 .orElse(null);
+    }
+    public List<NameValuePair> getPostParams() {
+        return postParams;
+    }
+
+    public List<String> getPostParam(String name) {
+        return postParams.stream()
+                .filter(param -> param.getName().equals(name))
+                .map(NameValuePair::getValue)
+                .toList();
     }
 }
